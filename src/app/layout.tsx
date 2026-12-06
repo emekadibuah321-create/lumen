@@ -1,0 +1,9 @@
+import "./globals.css";
+import { Inter } from "next/font/google";
+import { AuthProvider } from "@/components/auth-provider";
+import { Toaster } from "@/components/ui/sonner";
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+export const metadata = { title: "Lumen | Plan your study, together", description: "Track topics and assignments, and study with partners." };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" suppressHydrationWarning><body suppressHydrationWarning className={`${inter.variable} antialiased`}><AuthProvider>{children}</AuthProvider><Toaster /></body></html>;
+}
