@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import { DashboardHero } from "@/components/dashboard-hero";
 import Link from "next/link";
 import { BookOpen, CheckCheck, ClipboardList, TrendingUp } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
@@ -23,7 +25,16 @@ export default function Dashboard() {
   const empty = (t: string) => <p className="py-6 text-sm text-muted-foreground">{t}</p>;
   return (
     <div className="space-y-6">
-      <section className="fade-up flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-forest p-8 text-white">
+      <section className="relative isolate overflow-hidden fade-up flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-forest p-8 text-white">
+        <Image
+          src="/book.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1024px) 1000px, 100vw"
+          className="-z-10 object-cover object-[50%_72%]"
+        />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-forest/90 via-forest/70 to-forest/40" />
         <div className="max-w-md"><h1 className="text-4xl font-bold">{fresh ? `Welcome, ${first}` : `Welcome back, ${first}`}</h1>
           <p className="mt-3 text-white/80">{fresh ? "Your study space is empty, and that's the point. Start by adding a topic you are learning or an assignment you need to finish." : `You are ${average}% through your topics. Pick up where you left off.`}</p>
           <div className="mt-5 flex flex-wrap gap-3">
