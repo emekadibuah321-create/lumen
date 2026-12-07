@@ -1,3 +1,4 @@
+import { AnimatedBackground } from "@/components/animated-background";
 import { BookOpenCheck, ClipboardList, MessagesSquare, TrendingUp } from "lucide-react";
 import { AuthCta } from "@/components/auth-cta";
 import { Logo } from "@/components/logo";
@@ -13,9 +14,15 @@ const steps = [["1", "Create your account", "Sign in with Google or an email and
 
 export default function Landing() {
   return (
-    <div className="bg-background">
-      <header className="bg-forest"><div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6"><Logo /><AuthCta label="Sign in or sign up" className="h-9 px-4 text-sm" /></div></header>
-      <section className="bg-forest text-white"><div className="mx-auto max-w-6xl px-6 pb-24 pt-16">
+    <AnimatedBackground>
+      <section className="relative isolate overflow-hidden bg-forest text-white">
+  <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+    <div className="blob absolute -left-20 -top-20 h-80 w-80 rounded-full bg-primary/60 blur-3xl" />
+    <div className="blob blob-delay absolute -right-16 top-10 h-96 w-96 rounded-full bg-gold/30 blur-3xl" />
+    <div className="blob blob-slow absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-teal/50 blur-3xl" />
+  </div>
+<div className="mx-auto max-w-6xl px-6 pb-24 pt-16">
+
         <p className="fade-up inline-block rounded-full bg-gold px-3 py-1 text-xs font-semibold text-forest">For students and bootcamp learners</p>
         <h1 className="fade-up mt-6 max-w-3xl text-5xl font-bold leading-tight sm:text-6xl" style={{ animationDelay: "80ms" }}>See what to study, what is due and how far you have come.</h1>
         <p className="fade-up mt-6 max-w-xl text-lg text-white/80" style={{ animationDelay: "160ms" }}>Lumen is a small learning platform. You set up your own topics and assignments, track your progress, and study with partners in group chats where you can share your notes.</p>
@@ -35,6 +42,6 @@ export default function Landing() {
         </div></section>
       <section className="mx-auto max-w-6xl px-6 pb-20"><div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-forest p-8 text-white"><div><h2 className="text-3xl font-bold">Ready to plan your study?</h2><p className="mt-1 text-white/80">It takes a minute to set up.</p></div><AuthCta label="Sign in or sign up" /></div></section>
       <footer className="border-t"><p className="mx-auto max-w-6xl px-6 py-6 text-sm text-muted-foreground">Lumen. A coursework project built with Next.js, Firebase and shadcn/ui.</p></footer>
-    </div>
+   </AnimatedBackground>
   );
 }

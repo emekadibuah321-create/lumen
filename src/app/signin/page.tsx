@@ -24,7 +24,12 @@ export default function SignIn() {
     await updateProfile(user, { displayName: String(fd.get("name")) });
   });
   return (
-    <main className="grid min-h-screen place-items-center bg-forest p-6">
+    <main className="relative isolate grid min-h-screen place-items-center overflow-hidden bg-forest p-6">
+  <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+    <div className="blob absolute -left-20 -top-20 h-80 w-80 rounded-full bg-primary/60 blur-3xl" />
+    <div className="blob blob-delay absolute -right-16 top-1/3 h-96 w-96 rounded-full bg-gold/30 blur-3xl" />
+    <div className="blob blob-slow absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-teal/50 blur-3xl" />
+  </div>
       <div className="w-full max-w-sm"><div className="mb-6 flex justify-center"><Logo /></div>
         <Card className="gap-4 p-6">
           <div><h1 className="text-2xl font-bold">{up ? "Create your account" : "Welcome back"}</h1><p className="text-sm text-muted-foreground">Sign in to see your topics and assignments.</p></div>

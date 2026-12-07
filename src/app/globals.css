@@ -1,8 +1,8 @@
 @import "tailwindcss";
 :root {
-  --background: #f8faf9; --foreground: #0f2a27; --card: #fff; --card-foreground: #0f2a27;
-  --primary: #065f55; --primary-foreground: #fff; --secondary: #e4f0ee; --secondary-foreground: #065f55;
-  --muted: #e4f0ee; --muted-foreground: #4f6663; --border: #d8e3e1; --input: #c9d8d5; --ring: #4e9a91;
+  --background: #f9f8fc; --foreground: #1e1033; --card: #fff; --card-foreground: #1e1033;
+  --primary: #5b21b6; --primary-foreground: #fff; --secondary: #ede9f6; --secondary-foreground: #5b21b6;
+  --muted: #ede9f6; --muted-foreground: #5f5673; --border: #ddd8e8; --input: #d3cde2; --ring: #8b5cf6;
 }
 @theme inline {
   --color-background: var(--background); --color-foreground: var(--foreground);
@@ -11,10 +11,19 @@
   --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
-  --color-forest: #032b27; --color-forest2: #0f4540; --color-gold: #f6c453; --color-teal: #065f55; --color-tint: #e4f0ee; --color-track: #cfdddb;
+  --color-forest: #2e1065; --color-forest2: #4c1d95; --color-gold: #fb923c; --color-teal: #5b21b6;
+  --color-tint: #ede9f6; --color-track: #d9d2ea;
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 @layer base { * { @apply border-border; } body { @apply bg-background text-foreground font-sans; } h1, h2, .serif { font-family: Georgia, "Times New Roman", serif; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .fade-up { animation: fade-up .55s cubic-bezier(.2,.7,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .fade-up { animation: none; } }
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(40px, -30px) scale(1.1); }
+  66%      { transform: translate(-30px, 40px) scale(0.95); }
+}
+.blob       { animation: float 14s ease-in-out infinite; }
+.blob-delay { animation-delay: -5s; }
+.blob-slow  { animation-duration: 22s; }
+@media (prefers-reduced-motion: reduce) { .fade-up, .blob { animation: none; } }
