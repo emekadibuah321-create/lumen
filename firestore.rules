@@ -22,6 +22,10 @@ service cloud.firestore {
         allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberIds;
         allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberIds;
+        // A member can delete their own messages; the group owner can delete any message
+        allow delete: if request.auth != null
+          && (resource.data.uid == request.auth.uid
+              || get(/databases/$(database)/documents/groups/$(gid)).data.ownerId == request.auth.uid);
       }
     }
   }

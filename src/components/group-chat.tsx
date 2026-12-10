@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { addDoc, arrayUnion, collection, doc, getDoc, limitToLast, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
-import { FileText, Paperclip, Send, UserPlus, X } from "lucide-react";
+import { addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, limitToLast, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
+import { FileText, Paperclip, Send, Trash2, UserPlus, X } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { toAttachment, type Attachment } from "@/lib/files";
 import { useAuth } from "./auth-provider";
@@ -37,6 +37,11 @@ export function GroupChat({ group }: { group: Group }) {
     await addDoc(collection(db, `groups/${group.id}/messages`), { uid: user!.uid, name: "@" + username, text: text.trim(), ...(file ? { file } : {}), createdAt: serverTimestamp() });
     setText(""); setFile(null); setBusy(false);
   }
+  async function remove(id: string) {
+    if (!window.confirm("Delete this message?")) return;
+    setInfo("");
+    try { await deleteDoc(doc(db, `groups/${group.id}/messages`, id)); } catch { setInfo("Could not delete that message."); }
+  }
   async function addPartner(fd: FormData) {
     const handle = String(fd.get("username")).trim().toLowerCase().replace(/^@/, "");
     const u = await getDoc(doc(db, "usernames", handle));
@@ -58,14 +63,21 @@ export function GroupChat({ group }: { group: Group }) {
         {msgs.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No messages yet. Say hello or send your notes.</p>}
         {msgs.map((m) => {
           const mine = m.uid === user?.uid;
+          const del = (mine || owner) ? (
+            <button aria-label="Delete message" title="Delete message" onClick={() => remove(m.id)} className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-tint hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100">
+              <Trash2 size={14} />
+            </button>
+          ) : null;
           return (
-            <div key={m.id} className={`flex ${mine ? "justify-end" : ""}`}>
+            <div key={m.id} className={`group flex items-center gap-1 ${mine ? "justify-end" : ""}`}>
+              {mine && del}
               <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${mine ? "bg-teal text-white" : "bg-white border"}`}>
                 {!mine && <p className="mb-0.5 text-xs font-semibold text-teal">{m.name}</p>}
                 {m.file?.kind === "image" && <a href={m.file.data} download={m.file.name}><img src={m.file.data} alt={m.file.name} className="mb-1 max-h-60 rounded-lg" /></a>}
                 {m.file?.kind === "pdf" && <a href={m.file.data} download={m.file.name} className="mb-1 flex items-center gap-2 rounded-lg bg-black/10 px-3 py-2 underline"><FileText size={16} />{m.file.name}</a>}
                 {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
               </div>
+              {!mine && del}
             </div>
           );
         })}
