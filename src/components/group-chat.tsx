@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, limitToLast, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
-import { FileText, Paperclip, Send, Trash2, UserPlus, X } from "lucide-react";
+import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, limitToLast, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
+import { FileText, Paperclip, Send, Smile, Trash2, UserPlus, X } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { toAttachment, type Attachment } from "@/lib/files";
 import { useAuth } from "./auth-provider";
@@ -10,7 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export type Group = { id: string; name: string; ownerId: string; memberIds: string[]; members: Record<string, string> };
-type Msg = { id: string; uid: string; name: string; text: string; file?: Attachment };
+type Msg = { id: string; uid: string; name: string; text: string; file?: Attachment; reactions?: Record<string, string[]> };
+const REACTIONS = [
+  { key: "like", e: "👍" },
+  { key: "love", e: "❤️" },
+  { key: "laugh", e: "😂" },
+  { key: "wow", e: "😮" },
+  { key: "clap", e: "👏" },
+];
 
 export function GroupChat({ group }: { group: Group }) {
   const { user } = useAuth();
@@ -20,6 +27,7 @@ export function GroupChat({ group }: { group: Group }) {
   const [file, setFile] = useState<Attachment | null>(null);
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
+  const [picker, setPicker] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const owner = group.ownerId === user?.uid;
 
@@ -42,6 +50,12 @@ export function GroupChat({ group }: { group: Group }) {
     setInfo("");
     try { await deleteDoc(doc(db, `groups/${group.id}/messages`, id)); } catch { setInfo("Could not delete that message."); }
   }
+  async function react(m: Msg, key: string) {
+    const has = m.reactions?.[key]?.includes(user!.uid);
+    try {
+      await updateDoc(doc(db, `groups/${group.id}/messages`, m.id), { [`reactions.${key}`]: has ? arrayRemove(user!.uid) : arrayUnion(user!.uid) });
+    } catch { setInfo("Could not add that reaction."); }
+  }
   async function addPartner(fd: FormData) {
     const handle = String(fd.get("username")).trim().toLowerCase().replace(/^@/, "");
     const u = await getDoc(doc(db, "usernames", handle));
@@ -63,21 +77,39 @@ export function GroupChat({ group }: { group: Group }) {
         {msgs.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No messages yet. Say hello or send your notes.</p>}
         {msgs.map((m) => {
           const mine = m.uid === user?.uid;
-          const del = (mine || owner) ? (
-            <button aria-label="Delete message" title="Delete message" onClick={() => remove(m.id)} className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-tint hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100">
-              <Trash2 size={14} />
-            </button>
-          ) : null;
+          const actions = (
+            <div className="flex shrink-0 items-center focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+              <button aria-label="React to message" title="React" onClick={() => setPicker(picker === m.id ? null : m.id)} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-tint hover:text-teal"><Smile size={14} /></button>
+              {(mine || owner) && <button aria-label="Delete message" title="Delete message" onClick={() => remove(m.id)} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-tint hover:text-red-600"><Trash2 size={14} /></button>}
+            </div>
+          );
+          const chips = REACTIONS.filter((r) => m.reactions?.[r.key]?.length);
           return (
             <div key={m.id} className={`group flex items-center gap-1 ${mine ? "justify-end" : ""}`}>
-              {mine && del}
-              <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${mine ? "bg-teal text-white" : "bg-white border"}`}>
-                {!mine && <p className="mb-0.5 text-xs font-semibold text-teal">{m.name}</p>}
-                {m.file?.kind === "image" && <a href={m.file.data} download={m.file.name}><img src={m.file.data} alt={m.file.name} className="mb-1 max-h-60 rounded-lg" /></a>}
-                {m.file?.kind === "pdf" && <a href={m.file.data} download={m.file.name} className="mb-1 flex items-center gap-2 rounded-lg bg-black/10 px-3 py-2 underline"><FileText size={16} />{m.file.name}</a>}
-                {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
+              {mine && actions}
+              <div className={`flex max-w-[80%] flex-col ${mine ? "items-end" : "items-start"}`}>
+                <div className={`rounded-2xl px-4 py-2 text-sm ${mine ? "bg-teal text-white" : "bg-white border"}`}>
+                  {!mine && <p className="mb-0.5 text-xs font-semibold text-teal">{m.name}</p>}
+                  {m.file?.kind === "image" && <a href={m.file.data} download={m.file.name}><img src={m.file.data} alt={m.file.name} className="mb-1 max-h-60 rounded-lg" /></a>}
+                  {m.file?.kind === "pdf" && <a href={m.file.data} download={m.file.name} className="mb-1 flex items-center gap-2 rounded-lg bg-black/10 px-3 py-2 underline"><FileText size={16} />{m.file.name}</a>}
+                  {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
+                </div>
+                {picker === m.id && (
+                  <div className="mt-1 flex gap-1 rounded-full border bg-white px-2 py-1 shadow-sm">
+                    {REACTIONS.map((r) => <button key={r.key} aria-label={`React ${r.key}`} onClick={() => { react(m, r.key); setPicker(null); }} className="text-lg transition hover:scale-125">{r.e}</button>)}
+                  </div>
+                )}
+                {chips.length > 0 && (
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {chips.map((r) => {
+                      const ids = m.reactions![r.key];
+                      const on = ids.includes(user?.uid ?? "");
+                      return <button key={r.key} onClick={() => react(m, r.key)} className={`rounded-full border px-2 py-0.5 text-xs ${on ? "border-teal bg-tint text-teal" : "bg-white"}`}>{r.e} {ids.length}</button>;
+                    })}
+                  </div>
+                )}
               </div>
-              {!mine && del}
+              {!mine && actions}
             </div>
           );
         })}

@@ -22,6 +22,10 @@ service cloud.firestore {
         allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberIds;
         allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberIds;
+        // Any member can add or remove reactions, and may change nothing else on a message
+        allow update: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberIds
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']);
         // A member can delete their own messages; the group owner can delete any message
         allow delete: if request.auth != null
           && (resource.data.uid == request.auth.uid
